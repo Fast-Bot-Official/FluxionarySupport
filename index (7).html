@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Fluxionary Support</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+:root{--primary:#4f46e5;--primary-hover:#4338ca;--tint:#eeedfd;--bg:#f5f6fa;--card-bg:#fff;--soft:#eef0f5;--line:#e2e5ee;--text-main:#171a2b;--text-muted:#626880;--error:#dc2f45;--success:#0f9d73;--warning:#b7791f;--shadow:0 12px 32px -12px rgba(23,26,43,.18);color-scheme:light}
+body.dark-theme{--primary:#8b86ff;--primary-hover:#7b75f5;--tint:#25244a;--bg:#0e1018;--card-bg:#171a26;--soft:#222636;--line:#2c3145;--text-main:#eef0fa;--text-muted:#9ca2bd;--error:#ff6b7d;--success:#38d3a5;--warning:#f0b458;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+body,button,input,textarea,select{font-family:'Figtree',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text-main);line-height:1.55;min-height:100dvh;overflow-x:hidden;overflow-wrap:anywhere}
+h1{font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.02em;line-height:1.2}h2{font-size:1.3rem;letter-spacing:-.01em;line-height:1.3}
+.hidden{display:none!important}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn,.btn-action{cursor:pointer;border:1px solid transparent;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s,border-color .15s}
+.btn{min-height:46px;padding:10px 20px;border-radius:12px;font-size:.95rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;width:100%}.btn-primary:hover{background:var(--primary-hover)}
+.btn-google,.btn-soft{background:var(--card-bg);color:var(--text-main);border-color:var(--line)}
+.btn-google{width:100%}.btn-google:hover,.btn-soft:hover{background:var(--soft)}
+.btn-tint{background:var(--tint);color:var(--primary)}.btn-danger{background:color-mix(in srgb,var(--error) 12%,transparent);color:var(--error)}
+.btn-block{width:100%;margin-bottom:10px}.btn-small{min-height:36px;padding:6px 14px;font-size:.85rem}
+.btn-icon{width:40px;height:40px;min-height:40px;padding:0;flex:none;border-radius:50%;background:var(--soft);color:var(--text-main)}
+nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:calc(10px + env(safe-area-inset-top)) max(16px,calc((100% - 1152px)/2)) 10px;background:var(--card-bg);border-bottom:1px solid var(--line)}
+.hamburger-menu{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;cursor:pointer;font-size:1.1rem}.hamburger-menu:hover{background:var(--soft)}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.1rem;font-weight:800;cursor:pointer}.logo i{color:var(--primary)}
+#top-user-name{cursor:pointer;background:var(--tint);color:var(--primary);padding:6px 14px;border-radius:99px;max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar,.profile-drawer,.ai-helper-drawer,.global-settings-drawer{position:fixed;top:0;bottom:0;width:min(100%,420px);overflow-y:auto;overscroll-behavior:contain;background:var(--card-bg);box-shadow:var(--shadow);padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));visibility:hidden;transition:transform .2s ease-out,visibility .2s}
+.sidebar,.profile-drawer,.global-settings-drawer{left:0;transform:translateX(-102%)}
+.sidebar{z-index:1001;width:min(92%,360px)}.profile-drawer,.ai-helper-drawer,.global-settings-drawer{z-index:2000}
+.ai-helper-drawer{right:0;transform:translateX(102%);display:flex;flex-direction:column}
+.sidebar.active,.profile-drawer.active,.ai-helper-drawer.active,.global-settings-drawer.active{transform:none;visibility:visible}
+.drawer-overlay{position:fixed;inset:0;z-index:1000;background:rgba(10,12,22,.5);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}.drawer-overlay.active{opacity:1;visibility:visible}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+hr{border:0;border-top:1px solid var(--line);margin-bottom:20px}
+.input-group{margin-bottom:16px}.input-group label{display:block;margin-bottom:6px;font-weight:600;font-size:.88rem}
+input,textarea,select{width:100%;min-height:46px;padding:11px 14px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card-bg);color:var(--text-main);outline:none}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+input[type=file]{border-style:dashed;background:var(--bg);font-size:.85rem}
+input[type=file]::file-selector-button{border:0;border-radius:8px;padding:6px 12px;margin-right:12px;background:var(--tint);color:var(--primary);font-weight:600;cursor:pointer}
+.auth-container{width:min(440px,100% - 24px);margin:clamp(16px,6vh,64px) auto;padding:clamp(22px,5vw,40px);background:var(--card-bg);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.experimental-warning{display:flex;gap:10px;margin:14px 0;padding:12px;border-radius:12px;font-size:.8rem;color:var(--warning);background:color-mix(in srgb,var(--warning) 11%,transparent)}
+.dashboard{max-width:1184px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px calc(100px + env(safe-area-inset-bottom))}
+.dash-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}.dash-head .btn{width:auto}
+#complaints-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px;align-items:start}
+#complaints-list>p{grid-column:1/-1;border:1px dashed var(--line);border-radius:18px}
+.complaint-card{background:var(--card-bg);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);min-width:0}
+#complaint-form{scroll-margin-top:80px;max-width:760px;margin:0 auto 24px;box-shadow:var(--shadow)}
+.ticket-meta{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;font-size:.85rem}
+.ticket-timestamp{display:block;font-size:.75rem;color:var(--text-muted);margin-bottom:8px}
+.status-badge,.priority-badge,.automated-badge{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px}
+.priority-badge{margin-left:8px;color:#fff}.p-high{background:#dc2f45}.p-medium{background:#a9660c}.p-low{background:#6b7280}
+.status-pending{color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}.status-seen,.automated-badge{color:var(--primary);background:var(--tint)}
+.staff-reply{margin-top:14px;padding:14px;border-radius:12px;background:var(--soft)}
+.ticket-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.btn-action{min-height:40px;padding:8px 14px;border-radius:10px;font-size:.85rem;background:var(--soft);color:var(--text-main)}
+.btn-action-delete{color:var(--error);background:color-mix(in srgb,var(--error) 12%,transparent)}
+.admin-evidence-container{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card-bg)}
+.admin-media-asset{display:block;max-width:100%;max-height:420px;margin-top:8px;border-radius:10px}
+.pfp-container{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px}
+.pfp-preview{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--soft);border:3px solid var(--tint)}
+#toast-container{position:fixed;z-index:100000;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:min(380px,100% - 32px)}
+.toast{display:flex;gap:12px;align-items:center;margin-top:8px;padding:14px 16px;border-radius:14px;background:var(--card-bg);border:1px solid var(--line);box-shadow:var(--shadow)}.toast.error{border-color:var(--error)}
+.switch-container{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.toggle-switch{position:relative;width:50px;height:28px;flex:none}.toggle-switch input{opacity:0;width:0;height:0;min-height:0}
+.slider{position:absolute;inset:0;border-radius:99px;background:#9ca3b8;cursor:pointer}.slider:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .15s}
+input:checked+.slider{background:var(--primary)}input:checked+.slider:before{transform:translateX(22px)}input:focus-visible+.slider{outline:2px solid var(--primary);outline-offset:2px}
+.ai-preset-option{display:block;width:100%;text-align:left;margin-bottom:8px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card-bg);color:var(--text-main);font-size:.92rem;font-weight:500;cursor:pointer}.ai-preset-option:hover{border-color:var(--primary);background:var(--tint)}
+.ai-chat-bubble{margin-top:16px;padding:16px;border-radius:14px;background:var(--tint)}
+.ai-agent-avatar-container{display:flex;justify-content:center;margin-bottom:12px}.ai-animated-icon{font-size:2.2rem;color:var(--primary)}
+.thinking-container{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px}
+.thinking-spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--tint);border-top-color:var(--primary);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.thinking-status-text{font-weight:600;color:var(--primary)}
+.draft-notice-banner{margin-bottom:16px;padding:10px;border-radius:10px;border:1px dashed var(--warning);color:var(--warning);font-size:.82rem;text-align:center}
+.fullscreen-restriction{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto;background:var(--bg)}
+@media(max-width:600px){.logo{font-size:.98rem}.logo i{display:none}
+.dash-head .btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;box-shadow:var(--shadow);border-radius:99px}
+#toast-container{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes appear{from{opacity:0}}
+@keyframes leave{to{opacity:0;transform:translateX(24px)}}
+@keyframes drain{to{transform:scaleX(0)}}
+.fade-in{animation:rise .28s ease-out}
+.dashboard:not(.hidden){animation:appear .25s}
+#complaints-list .complaint-card{animation:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+#complaints-list .complaint-card.is-new{animation:rise .3s ease-out backwards}
+@media(hover:hover){#complaints-list .complaint-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--primary) 45%,var(--line))}}
+.complaint-card:has(.p-high){border-top:3px solid var(--error)}.complaint-card:has(.p-medium){border-top:3px solid var(--warning)}
+.btn,.btn-action,.ai-preset-option,.hamburger-menu{transition:transform .12s,background-color .15s,border-color .15s,box-shadow .15s}
+.btn:active:not(:disabled),.btn-action:active,.hamburger-menu:active{transform:scale(.96)}
+.btn-primary:hover:not(:disabled){box-shadow:0 8px 18px -8px var(--primary)}
+@media(hover:hover){.ai-preset-option:hover{transform:translateX(4px)}}
+.sidebar,.profile-drawer,.ai-helper-drawer,.global-settings-drawer{transition:transform .28s cubic-bezier(.22,1,.36,1),visibility .28s}
+.sidebar.active>*{animation:rise .3s ease-out backwards;animation-delay:.06s}
+.ai-chat-bubble,.thinking-container,.draft-notice-banner,.ai-animated-icon{animation:pop .25s ease-out}
+.toast{position:relative;overflow:hidden;animation:slideIn .25s ease-out,leave .25s ease-in 3.72s forwards}
+.toast:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--success);transform-origin:left;animation:drain 4s linear forwards}.toast.error:after{background:var(--error)}
+body:has(#auth-section:not(.hidden)){background-image:radial-gradient(60rem 30rem at 50% -5rem,color-mix(in srgb,var(--primary) 18%,transparent),transparent)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+    <div class="drawer-overlay" id="drawer-overlay" onclick="closeAllDrawers()"></div>
+
+    <div class="sidebar" id="profile-settings-sidebar">
+        <div class="drawer-head">
+            <h2><i class="fas fa-cog"></i> Profile Settings</h2>
+            <button class="btn btn-icon" onclick="closeAllDrawers()"><i class="fas fa-times"></i></button>
+        </div>
+        <hr style="opacity: 0.1; margin-bottom: 20px;">
+        
+        <div id="sidebar-draft-banner-target" class="hidden"></div>
+
+        <div class="pfp-container">
+            <img id="settings-pfp-view" class="pfp-preview" src="" alt="Pfp">
+            <input type="file" id="settings-pfp-input" accept="image/*" style="display:none;">
+            <button class="btn btn-soft btn-small" onclick="document.getElementById('settings-pfp-input').click()">Change Picture</button>
+        </div>
+        <div class="input-group">
+            <label>Display Name (3-10 characters)</label>
+            <input type="text" id="settings-display-name" oninput="handleSidebarDraftCaching()">
+        </div>
+        
+        <button class="btn btn-danger btn-block" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        <button class="btn btn-tint btn-block" id="sidebar-ai-helper-btn" onclick="openAIHelperDrawer()"><i class="fas fa-robot"></i> AI Helper</button>
+        <button class="btn btn-soft btn-block" onclick="openGlobalSettingsDrawer()"><i class="fas fa-sliders-h"></i> App Settings</button>
+
+        <div class="input-group">
+            <label>Description</label>
+            <textarea id="settings-description" rows="3" oninput="handleSidebarDraftCaching()"></textarea>
+        </div>
+        <div class="input-group">
+            <label>Birth Year</label>
+            <input type="number" id="settings-birth-year" oninput="handleSidebarDraftCaching()">
+        </div>
+        <button class="btn btn-primary" onclick="saveProfileData(true)">Save Updates</button>
+    </div>
+
+    <div class="profile-drawer" id="mandatory-profile-drawer">
+        <h2 style="margin-bottom: 10px;"><i class="fas fa-user-edit"></i> Complete your profile</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">Please provide your basic details before exploring the dashboard.</p>
+        <hr style="opacity: 0.1; margin-bottom: 20px;">
+        
+        <div class="pfp-container">
+            <img id="mandatory-pfp-view" class="pfp-preview" src="https://www.w3schools.com/howto/img_avatar.png" alt="Pfp">
+            <input type="file" id="mandatory-pfp-input" accept="image/*" style="display:none;">
+            <button class="btn btn-soft btn-small" onclick="document.getElementById('mandatory-pfp-input').click()">Choose Profile Picture</button>
+            <span style="font-size:0.75rem; color: var(--text-muted);">Max size: 5MB</span>
+        </div>
+        <div class="input-group">
+            <label>Display Name (3-10 characters)</label>
+            <input type="text" id="mandatory-display-name" placeholder="John Doe">
+        </div>
+        <div class="input-group">
+            <label>Description</label>
+            <textarea id="mandatory-description" rows="3" placeholder="Tell us a bit about yourself..."></textarea>
+        </div>
+        <div class="input-group">
+            <label>Birth Year</label>
+            <input type="number" id="mandatory-birth-year" placeholder="1998">
+        </div>
+        <button class="btn btn-primary" id="mandatory-save-btn" onclick="saveProfileData(false)">Save & Continue</button>
+    </div>
+
+    <div class="ai-helper-drawer" id="app-ai-helper-drawer">
+        <div class="drawer-head">
+            <h2 ><i class="fas fa-robot" style="color:var(--primary);"></i> Fluxionary Sassy AI</h2>
+            <button class="btn btn-icon" onclick="closeAllDrawers()"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="ai-agent-avatar-container">
+            <i class="fas fa-ghost ai-animated-icon"></i>
+        </div>
+        
+        <p id="ai-helper-narrative-subtitle" style="color:var(--text-muted); font-size:0.85rem; margin-bottom:20px; font-style: italic; text-align: center;">
+            "Oh, look who decided to look for answers! Go ahead, click a field. Let's see if your question matches my high-fidelity processing capabilities, doll."
+        </p>
+        
+        <div style="flex:1;" id="ai-drawer-dynamic-interaction-workspace">
+            <button class="ai-preset-option" onclick="triggerAIPresetResponse(1)">How do I submit a new complaint record ticket?</button>
+            <button class="ai-preset-option" onclick="triggerAIPresetResponse(2)">What parameter fields do the priority levels signify?</button>
+            <button class="ai-preset-option" onclick="triggerAIPresetResponse(3)">How can I transform or modify an active ticket log?</button>
+            <button class="ai-preset-option" onclick="triggerAIPresetResponse(4)">What file formats and layout structures are allowed for evidence?</button>
+            <button class="ai-preset-option" onclick="triggerAIPresetResponse(5)">How long does it take for human staff agents to verify a submission?</button>
+
+            <div id="ai-response-output-bubble" class="ai-chat-bubble hidden"></div>
+        </div>
+
+        <div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding-top:20px; border-top:1px dashed #cbd5e1; margin-top:20px;">
+            AI helper is an experimental feature that can be turned off in settings.
+        </div>
+    </div>
+
+    <div class="global-settings-drawer" id="app-global-settings-drawer">
+        <div class="drawer-head">
+            <h2><i class="fas fa-sliders-h"></i> Configuration Options</h2>
+            <button class="btn btn-icon" onclick="closeAllDrawers()"><i class="fas fa-times"></i></button>
+        </div>
+        <hr style="opacity: 0.1; margin-bottom: 25px;">
+
+        <div class="switch-container">
+            <div>
+                <strong>Enable Dark Mode</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted);">Inverts structural environment colors</div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="settings-darkmode-toggle" onchange="handleDarkThemeToggle(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="switch-container">
+            <div>
+                <strong>Enable AI Helper Feature</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted);">Toggles visibility of the AI drawer interfaces</div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="settings-aihelper-toggle" checked onchange="handleAIHelperToggle(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div id="kids-restriction-screen" class="fullscreen-restriction hidden fade-in">
+        <i class="fas fa-child" style="font-size: 5rem; color: var(--error); margin-bottom: 20px;"></i>
+        <h2>App not for kids under the age of 7</h2>
+        <p style="color: var(--text-muted); max-width: 500px; margin-top: 10px; margin-bottom: 25px;">For compliance and safety parameters, you must be 7 years or older to proceed with Fluxionary Support.</p>
+        <button class="btn btn-primary" style="background: var(--error); width: auto;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div id="ban-restriction-screen" class="fullscreen-restriction hidden fade-in">
+        <i class="fas fa-ban" style="font-size: 5rem; color: var(--error); margin-bottom: 20px;"></i>
+        <h2>Account Permanently Banned</h2>
+        <p id="ban-explanation-paragraph" style="color: var(--text-muted); max-width: 500px; margin-top: 10px; margin-bottom: 25px;">This account hash index parameter has been indefinitely restricted due to systematic profanity violations context rules criteria matched matches.</p>
+        <button class="btn btn-primary" style="background: var(--error); width: auto;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Disconnect</button>
+    </div>
+
+    <nav>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div class="hamburger-menu" id="nav-hamburger-menu-trigger-btn" role="button" tabindex="0" aria-label="Open menu" onclick="openSettingsSidebar()"><i class="fas fa-bars"></i></div>
+            <div class="logo" onclick="openSettingsSidebar()"><i class="fas fa-headset"></i> Fluxionary Support</div>
+        </div>
+        <div id="nav-user" class="hidden" style="display: flex; align-items: center; gap: 15px;">
+            <span id="top-user-name" style="font-weight: 600;" onclick="openSettingsSidebar()"></span>
+        </div>
+    </nav>
+
+    <div id="auth-section" class="auth-container fade-in">
+        <h2 id="auth-title" style="margin-bottom: 5px; text-align: center;">Welcome Back</h2>
+        <p id="auth-subtitle" style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;">Fluxionary Support Gateway</p>
+        
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="name@domain.com">
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••">
+        </div>
+        
+        <button id="auth-btn" class="btn btn-primary" onclick="handleAuth()">Sign In</button>
+        
+        <div class="experimental-warning">
+            <i class="fas fa-exclamation-triangle" style="margin-top:2px;"></i>
+            <span>Email and password login or signup are highly experimental. Use Google Authentication if you need stability and speed.</span>
+        </div>
+
+        <button class="btn btn-google" onclick="handleGoogleAuth()">
+            <img src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg" alt="G" style="width:18px;"> Continue with Google
+        </button>
+
+        <p style="text-align: center; margin-top: 25px; color: var(--text-muted); font-size:0.9rem;">
+            <span id="auth-toggle-text">New to the app, what are you waiting for?</span> 
+            <a href="#" id="auth-toggle-link" onclick="toggleAuthMode()" style="color: var(--primary); text-decoration: none; font-weight: 600; display:block; margin-top:5px;">Signup now!</a>
+        </p>
+    </div>
+
+    <div id="user-dashboard" class="dashboard hidden">
+        <div class="dash-head">
+            <h1>My Complaints</h1>
+            <button class="btn btn-primary" style="width: auto;" onclick="toggleComplaintForm()">
+                <i class="fas fa-plus"></i> Send Complaint Ticket
+            </button>
+        </div>
+
+        <div id="complaint-form" class="complaint-card hidden fade-in">
+            <h3 id="form-action-title" style="margin-bottom: 20px;">Submit Support Request</h3>
+            <input type="hidden" id="edit-ticket-id" value="">
+            
+            <div class="input-group">
+                <label>Platform Target</label>
+                <select id="comp-platform" onchange="updateRealtimeTelemetryActivity()">
+                    <option value="Synchronous platform">Synchronous platform</option>
+                    <option value="Fluxionary Page">Fluxionary Page</option>
+                    <option value="Fluxionary support app">Fluxionary support app</option>
+                    <option value="Luma">Luma</option>
+                    <option value="Vaelis">Vaelis</option>
+                    <option value="Quickk">Quickk</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Priority Level</label>
+                <select id="comp-priority" onchange="updateRealtimeTelemetryActivity()">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Topic</label>
+                <input type="text" id="comp-topic" placeholder="Summary topic of your request" oninput="updateRealtimeTelemetryActivity()">
+            </div>
+
+            <div class="input-group">
+                <label>Main Bug Description</label>
+                <textarea id="comp-message" rows="4" placeholder="Detail the technical parameters or errors encountered..." oninput="updateRealtimeTelemetryActivity()"></textarea>
+            </div>
+
+            <div class="input-group" id="evidence-input-wrapper">
+                <label>Evidence Media File (Video, Photo, or PDF - Max 70MB, Limit 1)</label>
+                <input type="file" id="comp-media" accept="image/*,video/*,application/pdf">
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fas fa-camera"></i> Direct capture alternatives supported via file selection matrix.</span>
+                </div>
+                <div id="upload-progress-label" style="font-size:0.8rem; color: var(--primary); margin-top:5px;" class="hidden">Uploading evidence to secure storage...</div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <button class="btn btn-primary" id="ticket-submit-btn" onclick="submitComplaint()">Send Ticket</button>
+                <button class="btn btn-soft" onclick="toggleComplaintForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div id="complaints-list"></div>
+    </div>
+
+    <script>
+document.addEventListener('click',e=>{
+ if(e.target.closest('.dash-head .btn, .btn-action:not(.btn-action-delete)'))setTimeout(()=>{const f=document.getElementById('complaint-form');if(!f.classList.contains('hidden'))f.scrollIntoView({block:'start'});});
+});
+document.addEventListener('keydown',e=>{
+ const id=e.target.id, click=x=>{const b=document.getElementById(x);if(!b.disabled)b.click();};
+ if(e.key==='Escape'&&document.querySelector('.drawer-overlay.active'))window.closeAllDrawers?.();
+ if(e.key==='Enter'&&!e.repeat){
+  if(id==='email'||id==='password'){e.preventDefault();click('auth-btn');}
+  if(id==='comp-message'&&(e.ctrlKey||e.metaKey))click('ticket-submit-btn');
+  if(id==='nav-hamburger-menu-trigger-btn')e.target.click();
+ }
+});
+</script>
+<script>
+// Animate only tickets that are new, so live updates don't make the list flash
+const seen=new Set(), list=document.getElementById('complaints-list');
+new MutationObserver(()=>list.querySelectorAll('.complaint-card').forEach(c=>{
+ const key=c.querySelector('.btn-action-delete')?.getAttribute('onclick');
+ if(!seen.has(key)){seen.add(key);c.classList.add('is-new');}
+})).observe(list,{childList:true});
+</script>
+<script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Explicit structural configuration targets
+        const firebaseConfig = {
+          apiKey: "AIzaSyB2tIzbMCcO5lvQzLJQV-TQypWBO6Kll-A",
+          authDomain: "supportserverfluxionary.firebaseapp.com",
+          databaseURL: "https://supportserverfluxionary-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "supportserverfluxionary",
+          storageBucket: "supportserverfluxionary.firebasestorage.app",
+          messagingSenderId: "284877105157",
+          appId: "1:284877105157:web:2c451ceabdd1a8d881546c"
+        };
+
+        const cloudinaryConfig = {
+            cloudName: "dgdaqwfib",
+            uploadPreset: "ml_default"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        let isLoginMode = true;
+        let currentUserProfile = null;
+        let mandatoryUploadedPfpUrl = "https://www.w3schools.com/howto/img_avatar.png";
+        let settingsUploadedPfpUrl = "";
+
+        // Volatile Sidebar State Cache Object Variables mapping targets
+        let sidebarDraftMemoryCache = {
+            displayName: null,
+            description: null,
+            birthYear: null,
+            cachedTimestampString: null
+        };
+
+        // 100+ Extensive Profanity Filter Database array parameters initialization 
+        const profanityList = [
+            "abuse", "asshole", "bitch", "bastard", "bloody", "bullshit", "crap", "cunt", "dick", "fucker", "fucking", "idiot", "moron", "retard", "scum", "slut", "whore", "piss", "twat", "wank",
+            "wanker", "prick", "cock", "pussy", "motherfucker", "dipshit", "dumbass", "jackass", "shit", "shitting", "shitty", "bollocks", "bugger", "choad", "clit", "coom", "coon", "damn", "dyke", "fag",
+            "faggot", "feck", "goddamn", "hoe", "jerkoff", "kike", "muff", "nigga", "nigger", "nonce", "pecker", "pissed", "poon", "queer", "scrotum", "shag", "skank", "smegma", "spestic", "tits",
+            "tosser", "twatface", "twatlips", "arse", "arsehole", "biatch", "blowjob", "bollok", "boner", "breasts", "buget", "butt", "carpetmuncher", "clitoris", "cockfucker", "cocksuck", "cocksucker", "coon",
+            "cum", "ejaculate", "ejaculation", "fany", "flange", "fudgepacker", "horny", "knob", "knobhead", "labia", "lmao", "lmfao", "moolie", "omg", "orgasm", "penis", "pissedflaps", "rimjob", "slutty", "spunk",
+            "testicle", "tit", "vagina", "viagra", "vulva", "xxx", "b1tch", "f0ck", "f_u_c_k", "phuck", "sh!t"
+        ];
+
+        // 300+ Words Extensive Restriction Database for staff inputs including specific target triggers
+        const staffProfanityList = [
+            "stupid", "dumb", "idiot", "moron", "retard", "fool", "brainless", "clown", "garbage", "trash", "worthless", "pathetic", "useless", "shut", "dick", "ass", "bitch", "bastard", "hate", "kill",
+            "loser", "nonsense", "imbecile", "cretin", "dimwit", "nitwit", "blockhead", "dunce", "simpleton", "numbskull", "thickhead", "bonehead", "airhead", "birdbrain", "halfwit", "doofus", "dingbat", "dork", "twit", "buffoon",
+            "jackass", "charlatan", "scoundrel", "rascal", "reprobate", "miscreant", "varmint", "swindler", "cheat", "fraud", "phony", "impostor", "viper", "serpent", "snake", "monster", "demon", "fiend", "satan", "devil",
+            "brute", "savage", "barbarian", "beast", "animal", "pig", "swine", "dog", "hound", "skunk", "rat", "weasel", "leech", "parasite", "pest", "vermin", "maggot", "worm", "insect", "bug",
+            "toad", "reptile", "scum", "sludge", "slime", "filth", "muck", "dirt", "manure", "dung", "sewage", "refuse", "debris", "wreck", "disaster", "failure", "flop", "dud", "lemon", "washout",
+            "hasbeen", "nobody", "nonentity", "cipher", "blank", "zero", "null", "void", "vacuum", "shadow", "ghost", "phantom", "specter", "goblin", "ghoul", "vampire", "witch", "hag", "crone", "harpy",
+            "gorgon", "vixen", "shrew", "termagant", "scold", "nag", "bore", "nuisance", "bother", "annoyance", "pestilence", "plague", "blight", "cancer", "tumor", "ulcer", "rot", "decay", "corruption", "poison",
+            "venom", "toxin", "bane", "curse", "scourge", "affliction", "misery", "woe", "grief", "agony", "torment", "torture", "hell", "purgatory", "abyss", "pit", "void", "chasm", "gulf", "prison",
+            "jail", "cage", "trap", "noose", "gallows", "guillotine", "executioner", "butcher", "slaughterer", "assassin", "murderer", "thief", "robber", "bandit", "pirate", "corsair", "buccaneer", "brigand", "outlaw", "desperado",
+            "gangster", "mobster", "thug", "hoodlum", "hooligan", "ruffian", "rowdy", "bully", "oppressor", "tyrant", "despot", "dictator", "autocrat", "monarch", "emperor", "czar", "kaiser", "king", "prince", "lord",
+            "master", "ruler", "chief", "leader", "captain", "commander", "general", "admiral", "officer", "soldier", "warrior", "knight", "champion", "hero", "savior", "defender", "guardian", "protector", "warden", "keeper",
+            "steward", "trustee", "agent", "deputy", "delegate", "proxy", "envoy", "ambassador", "diplomat", "statesman", "politician", "bureaucrat", "official", "administrator", "manager", "director", "executive", "boss", "supervisor", "overseer",
+            "superintendent", "foreman", "headman", "chieftain", "patriarch", "matriarch", "ancestor", "forefather", "predecessor", "pioneer", "founder", "creator", "author", "architect", "builder", "maker", "producer", "fabricator", "artisan", "craftsman",
+            "workman", "laborer", "drudge", "peon", "serf", "slave", "bondman", "captive", "prisoner", "hostage", "victim", "martyr", "sufferer", "patient", "invalid", "cripple", "paralytic", "mutilated", "deformed", "dwarf",
+            "giant", "monster", "freak", "anomaly", "abortion", "miscarriage", "failure", "mistake", "error", "blunder", "slip", "lapse", "oversight", "omission", "fault", "defect", "flaw", "blemish", "spot", "stain",
+            "blot", "smudge", "blur", "speck", "particle", "atom", "molecule", "drop", "grain", "crumb", "scrap", "shred", "fragment", "piece", "part", "portion", "share", "allotment", "quota", "contingent",
+            "stinkin", "lousy", "rotten", "spoiled", "tainted", "infected", "diseased", "morbid", "toxic", "noxious", "lethal", "deadly", "mortal", "fatal", "destructive", "ruinous", "pernicious", "malignant", "malicious", "spiteful"
+        ];
+
+        // 10 Standard Auto Responses for Tickets > 20 Hours Pending
+        const delayResponses = [
+            "Request noted",
+            "The glitch will be fixed, thanks for informing",
+            "Our technical operations unit has cataloged this record, analysis is underway.",
+            "Thank you for your patience, we are tracking this structural glitch at the moment.",
+            "We have captured your request parameter data and are escalating this internally.",
+            "The diagnostic review is pending execution; thank you for bringing this to light.",
+            "Your ticket is prioritized in our fallback processing queue. Updates will follow.",
+            "Fluxionary operations acknowledge this bug log. Further investigation is active.",
+            "We are evaluating your system environment values to resolve this interface deviation.",
+            "Verification of this ticket payload data is ongoing. Thanks for waiting."
+        ];
+
+        // 20 Distinct Auto Warning Responses for Profanity Violation Event Hooks
+        const profanityResponses = [
+            "Dear valued user, please note that using profanities towards staff can get you banned temporarily if you keep doing this. Thanks, Fluxionary Team",
+            "Dear valued user, utilizing aggressive profanities or harmful terms targeting Fluxionary staff may induce a temporary suspension of authentication privileges.",
+            "Notice: Fluxionary systems require professional conversational parameters. Continued profanity logs will result in standard operational account exclusion tags.",
+            "Warning: Explicit language was detected in your communication layout. Maintain respectful inputs to prevent automatic programmatic temporary bans.",
+            "Attention user, our support policies completely forbid profanity streams. Adhere to our guidelines to prevent temporal session termination actions.",
+            "Dear valued user, professional workspace interactions are mandatory here. Profanities targeting staff run the immediate risk of security restrictions.",
+            "Notice: Flagged profanity index matched in your description payload. Continued abusive inputs will activate automated profile ban configurations.",
+            "Fluxionary Helpdesk Statement: We maintain zero tolerance for profanity metrics. Please revise your communication structure to avoid account holds.",
+            "Dear customer, support agents operate within safe perimeters. Abusive or profane descriptions trigger immediate temporal suspension reviews.",
+            "System Broadcast: Offensive vocabulary profile matched. Please remember that using profanities towards staff can get you banned temporarily if you keep doing this.",
+            "Notice: Automated word filters detected inappropriate textual strings. Please retain a helpful tone to avoid account compliance blocks.",
+            "Dear valued user, safeguard your account stability by omitting offensive terminology. Continued breaches mandate immediate service limitation steps.",
+            "Alert: Abusive content signatures identified. Using profane metrics or target flags against Fluxionary teams can lead to account freezes.",
+            "Warning: Please minimize explicit terminology. Our systems record profane tickets to process disciplinary profile exclusion states automatically.",
+            "Dear user, compliance filters caught prohibited words in your submission. Maintain professional descriptions to avoid a system restriction.",
+            "System Flag: Abusive string configurations discovered. Continued submission of vulgar parameters will generate a temporary authentication block.",
+            "Dear valued user, please recognize that explicit communication targeting our teams will invoke standard temporary account ban timelines.",
+            "Notice: Fluxionary support logs are regulated. Abusive descriptors trigger automatic ticket rejection protocols alongside profile validation holds.",
+            "Attention: Refrain from executing profane strings inside support requests. Failure to comply directly initiates temporal session suspension runs.",
+            "Dear valued user, ensure no profanities are directed towards Fluxionary staff, as persistent toxic interaction sets account bans active."
+        ];
+
+        // 5 Preset Responses for AI Helper Option Matrix Execution Parameters
+        const aiHelperPresets = {
+            1: "To submit a new support request ticket, finalize your onboarding steps, click the 'Send Complaint Ticket' primary canvas button on your user dashboard, enter the programmatic platform target environment values, summarize your technical topic and bug details, append optional evidence artifacts under 70MB, and hit 'Send Ticket' to append it to the live database queue.",
+            2: "Priority parameters are categorized structurally into three clear scopes: 'Low' represents localized frontend stylistic anomalies or configuration questions; 'Medium' indicates an impedance of user interactions across non-critical functional branches; and 'High' targets fatal runtime system operations exceptions, server database sync failures, or authentication gateway barriers.",
+            3: "Transforming or modifying an operational ticket description log can be initiated directly within your active workspace. Click the 'Edit Request' button embedded inside the target complaint card. The global modal engine handles payload translation and populates the data fields, letting you re-transmit updated text parameters directly to the underlying real-time table indices.",
+            4: "Our secure evidence storage cluster supports graphic files (.png, .jpg, .jpeg, .gif), video assets (.mp4, .mov, .avi, .mkv), and documentation arrays (.pdf). Submissions are bound to a critical performance validation ceiling of exactly 70MB maximum cutoff threshold per request token stream.",
+            5: "Standard manual human operational diagnostic cycles review outstanding ticket logs chronologically within typical operating parameters. However, if a ticket remains in an unread 'Unseen' parameter configuration context tracking state for more than 20 structural hours, fallback automated loops trigger automatic macro updates and dispatch notification updates."
+        };
+
+        // Profanity Parsing and Censorship Engine Logic
+        function parseAndFilterProfanity(text) {
+            let found = false;
+            let filteredText = text;
+            let weightPoints = 0;
+
+            profanityList.forEach(word => {
+                const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                if (regex.test(filteredText)) {
+                    found = true;
+                    // Count occurrence frequency metrics
+                    const matchesCount = (filteredText.match(regex) || []).length;
+                    weightPoints += (matchesCount * 10);
+
+                    filteredText = filteredText.replace(regex, (match) => {
+                        if (match.length <= 2) return "*".repeat(match.length);
+                        const start = match[0];
+                        const end = match[match.length - 1];
+                        const middle = "*".repeat(match.length - 2);
+                        return start + middle + end;
+                    });
+                }
+            });
+
+            return { found, filteredText, weightPoints };
+        }
+
+        // Staff Profanity Filter Validation Engine Routine Hook
+        function verifyStaffReplyContentSafety(text) {
+            let containsAbuse = false;
+            staffProfanityList.forEach(word => {
+                const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                if (regex.test(text)) {
+                    containsAbuse = true;
+                }
+            });
+            return containsAbuse;
+        }
+
+        // Automated Processing Cycle for > 20 Hours Lag Checks
+        function evaluateTicketLagUpdates(ticketId, ticketData) {
+            if (ticketData.status !== 'Unseen' || ticketData.staffReply) return;
+            
+            // Parse custom system localized timestamp strings manually or via Date context conversions
+            const ticketTime = new Date(ticketData.timestamp);
+            if (isNaN(ticketTime.getTime())) return;
+
+            const finalDiffHours = (new Date() - ticketTime) / (1000 * 60 * 60);
+
+            if (finalDiffHours >= 20) {
+                const randomReply = delayResponses[Math.floor(Math.random() * delayResponses.length)];
+                
+                // Intercept and assert safety filtering mechanics on automated response blocks prior to database output mutation
+                if (verifyStaffReplyContentSafety(randomReply)) {
+                    alert("Abusive message not sent");
+                    return;
+                }
+
+                update(ref(db, `complaints/${ticketId}`), {
+                    staffReply: randomReply,
+                    replyTimestamp: new Date().toLocaleString(),
+                    status: 'Seen',
+                    isAutomated: true
+                });
+            }
+        }
+
+        // Real-time Telemetry Management Engine (Updates Admin Panel instantly)
+        window.updateRealtimeTelemetryActivity = () => {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            let currentStringActivity = "Idling on main dashboard process thread";
+            
+            const isFormVisible = !document.getElementById('complaint-form').classList.contains('hidden');
+            if (isFormVisible) {
+                const topicVal = document.getElementById('comp-topic').value;
+                const platformVal = document.getElementById('comp-platform').value;
+                const isEditing = document.getElementById('edit-ticket-id').value !== "";
+                
+                currentStringActivity = `${isEditing ? 'Editing' : 'Drafting'} ticket for ${platformVal}` + (topicVal ? `: "${topicVal}"` : '');
+            } else if (document.getElementById('profile-settings-sidebar').classList.contains('active')) {
+                currentStringActivity = "Configuring profile identity metadata parameters";
+            } else if (document.getElementById('app-ai-helper-drawer').classList.contains('active')) {
+                currentStringActivity = "Consulting the automated AI helper diagnostic matrix";
+            } else if (document.getElementById('app-global-settings-drawer').classList.contains('active')) {
+                currentStringActivity = "Adjusting global application preference states";
+            }
+
+            update(ref(db, `users/${user.uid}`), {
+                currentActivity: currentStringActivity,
+                connectionStatus: "online",
+                online: true
+            });
+        };
+
+        // Real-time Notification Realtime Intercept Core Watcher Routine
+        function bindRealtimeNotificationSurveillance(userUid) {
+            const notificationRef = ref(db, `users/${userUid}/realtimeNotificationChannel`);
+            onValue(notificationRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.readReceiptStatus === false) {
+                    // Instantly trigger alert popup requested by the admin panel
+                    alert(`[Admin Message Alert]\n\n${data.alertMessage}`);
+                    
+                    // Automatically dispatch write back confirmation read-receipt parameters acknowledgement state
+                    update(notificationRef, { readReceiptStatus: true });
+                }
+            });
+        }
+
+        // UI Toast Operations Engine
+        window.showToast = (msg, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+            toast.innerHTML = `<i class="fas ${icon}" style="color: var(--${type})"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        };
+
+        window.closeAllDrawers = () => {
+            // CRITICAL INJECTION MANDATORY FIX: User cannot close the profile pop-up window if an account has an uncompleted profile state
+            if (auth.currentUser && (!currentUserProfile || !currentUserProfile.profileCompleted)) {
+                showToast("You must complete your user initialization parameters before dismissing this window screen setup view.", "error");
+                return;
+            }
+            document.getElementById('profile-settings-sidebar').classList.remove('active');
+            document.getElementById('mandatory-profile-drawer').classList.remove('active');
+            document.getElementById('app-ai-helper-drawer').classList.remove('active');
+            document.getElementById('app-global-settings-drawer').classList.remove('active');
+            document.getElementById('drawer-overlay').classList.remove('active');
+            updateRealtimeTelemetryActivity();
+        };
+
+        // Handled Sidebar Unsaved Progress Caching Infrastructure Hook
+        window.handleSidebarDraftCaching = () => {
+            const currentDName = document.getElementById('settings-display-name').value;
+            const currentDesc = document.getElementById('settings-description').value;
+            const currentBYear = document.getElementById('settings-birth-year').value;
+
+            const databaseDName = currentUserProfile ? (currentUserProfile.displayName || '') : '';
+            const databaseDesc = currentUserProfile ? (currentUserProfile.description || '') : '';
+            const databaseBYear = currentUserProfile ? (currentUserProfile.birthYear || '') : '';
+
+            if (currentDName !== databaseDName || currentDesc !== databaseDesc || currentBYear !== databaseBYear) {
+                sidebarDraftMemoryCache.displayName = currentDName;
+                sidebarDraftMemoryCache.description = currentDesc;
+                sidebarDraftMemoryCache.birthYear = currentBYear;
+                if (!sidebarDraftMemoryCache.cachedTimestampString) {
+                    sidebarDraftMemoryCache.cachedTimestampString = new Date().toLocaleString();
+                }
+            } else {
+                sidebarDraftMemoryCache.displayName = null;
+                sidebarDraftMemoryCache.description = null;
+                sidebarDraftMemoryCache.birthYear = null;
+                sidebarDraftMemoryCache.cachedTimestampString = null;
+            }
+        };
+
+        window.openSettingsSidebar = () => {
+            // AUTHENTICATION GUARD FIX: Ensure sidebar cannot open when user session is unauthorized or empty
+            if (!auth.currentUser) {
+                return;
+            }
+
+            // FIXED DOUBLE-TAP STUTTER GLITCH: Safe initialization assignments preventing transition loop interruptions
+            const activeSidebar = document.getElementById('profile-settings-sidebar');
+            if (activeSidebar.classList.contains('active')) {
+                return;
+            }
+
+            // Restore from Sidebar Temporary volatile draft cache memory if valid
+            if (sidebarDraftMemoryCache.cachedTimestampString && (sidebarDraftMemoryCache.displayName !== null || sidebarDraftMemoryCache.description !== null || sidebarDraftMemoryCache.birthYear !== null)) {
+                document.getElementById('settings-display-name').value = sidebarDraftMemoryCache.displayName || '';
+                document.getElementById('settings-description').value = sidebarDraftMemoryCache.description || '';
+                document.getElementById('settings-birth-year').value = sidebarDraftMemoryCache.birthYear || '';
+                
+                const bannerContainer = document.getElementById('sidebar-draft-banner-target');
+                bannerContainer.className = "draft-notice-banner";
+                bannerContainer.innerText = `Save this or discard, you wrote this at ${sidebarDraftMemoryCache.cachedTimestampString}`;
+            } else {
+                const targetDisplayName = currentUserProfile ? (currentUserProfile.displayName || '') : '';
+                const targetDescription = currentUserProfile ? (currentUserProfile.description || '') : '';
+                const targetBirthYear = currentUserProfile ? (currentUserProfile.birthYear || '') : '';
+
+                document.getElementById('settings-display-name').value = targetDisplayName;
+                document.getElementById('settings-description').value = targetDescription;
+                document.getElementById('settings-birth-year').value = targetBirthYear;
+                document.getElementById('sidebar-draft-banner-target').className = "hidden";
+            }
+
+            const targetPic = currentUserProfile ? (currentUserProfile.profilePic || 'https://www.w3schools.com/howto/img_avatar.png') : 'https://www.w3schools.com/howto/img_avatar.png';
+            document.getElementById('settings-pfp-view').src = targetPic;
+            settingsUploadedPfpUrl = currentUserProfile ? (currentUserProfile.profilePic || '') : '';
+            
+            activeSidebar.classList.add('active');
+            document.getElementById('drawer-overlay').classList.add('active');
+            updateRealtimeTelemetryActivity();
+        };
+
+        window.openAIHelperDrawer = () => {
+            if (!auth.currentUser) return;
+            document.getElementById('app-ai-helper-drawer').classList.add('active');
+            document.getElementById('drawer-overlay').classList.add('active');
+            updateRealtimeTelemetryActivity();
+        };
+
+        window.openGlobalSettingsDrawer = () => {
+            if (!auth.currentUser) return;
+            document.getElementById('app-global-settings-drawer').classList.add('active');
+            document.getElementById('drawer-overlay').classList.add('active');
+            updateRealtimeTelemetryActivity();
+        };
+
+        window.triggerAIPresetResponse = (index) => {
+            const interactionArea = document.getElementById('ai-drawer-dynamic-interaction-workspace');
+            const cachedExistingContent = interactionArea.innerHTML;
+            
+            // Sequential 5-Second Thinking Stage Automation Arrays Mapping
+            interactionArea.innerHTML = `
+                <div class="thinking-container fade-in">
+                    <div class="thinking-spinner"></div>
+                    <div class="thinking-status-text" id="ai-thinking-text-mutate-hook">Thinking...</div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const labelHook = document.getElementById('ai-thinking-text-mutate-hook');
+                if (labelHook) labelHook.innerText = "Encoding";
+            }, 1500);
+
+            setTimeout(() => {
+                const labelHook = document.getElementById('ai-thinking-text-mutate-hook');
+                if (labelHook) labelHook.innerText = "Formatting";
+            }, 3200);
+
+            setTimeout(() => {
+                // Restore and render result payload parameters
+                interactionArea.innerHTML = cachedExistingContent;
+                const outputBubble = document.getElementById('ai-response-output-bubble');
+                outputBubble.classList.remove('hidden');
+                outputBubble.innerText = aiHelperPresets[index] || "Processing exception execution array reference match index anomaly.";
+            }, 5000);
+        };
+
+        window.handleDarkThemeToggle = (isChecked) => {
+            if (isChecked) {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('fluxionary_theme_pref', 'dark');
+            } else {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('fluxionary_theme_pref', 'light');
+            }
+        };
+
+        window.handleAIHelperToggle = (isChecked) => {
+            const btn = document.getElementById('sidebar-ai-helper-btn');
+            if (isChecked) {
+                btn.classList.remove('hidden');
+                localStorage.setItem('fluxionary_ai_helper_pref', 'enabled');
+            } else {
+                btn.classList.add('hidden');
+                localStorage.setItem('fluxionary_ai_helper_pref', 'disabled');
+            }
+        };
+
+        // Localized image file upload parsing handlers
+        document.getElementById('mandatory-pfp-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast("Profile image must be less than 5MB", "error");
+                return;
+            }
+            const url = await uploadToCloudinary(file);
+            if (url) {
+                mandatoryUploadedPfpUrl = url;
+                document.getElementById('mandatory-pfp-view').src = url;
+                showToast("Profile image loaded successfully");
+            }
+        });
+
+        document.getElementById('settings-pfp-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast("Profile image must be less than 5MB", "error");
+                return;
+            }
+            const url = await uploadToCloudinary(file);
+            if (url) {
+                settingsUploadedPfpUrl = url;
+                document.getElementById('settings-pfp-view').src = url;
+                showToast("New profile picture loaded");
+            }
+        });
+
+        // Cloudinary Network Engine Interface
+        async function uploadToCloudinary(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', cloudinaryConfig.uploadPreset);
+
+            try {
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.secure_url) {
+                    return data.secure_url;
+                } else {
+                    showToast("Upload failed: " + data.error.message, "error");
+                    return null;
+                }
+            } catch (err) {
+                showToast("Cloudinary Storage upload processing exception", "error");
+                return null;
+            }
+        }
+
+        // Toggle authentication presentation states
+        window.toggleAuthMode = () => {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? "Welcome Back" : "Create Account";
+            document.getElementById('auth-toggle-text').innerText = isLoginMode ? "New to the app, what are you waiting for?" : "Already have an account?";
+            document.getElementById('auth-toggle-link').innerText = isLoginMode ? "Signup now!" : "Login instead";
+            document.getElementById('auth-btn').innerText = isLoginMode ? "Sign In" : "Sign Up";
+        };
+
+        // Primary Core Authentication Processor
+        window.handleAuth = async () => {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            if(!email || !pass) return showToast("Required parameters missing", "error");
+
+            try {
+                if(isLoginMode) {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                    showToast("Access Authorized");
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                    showToast("Account Provisioned");
+                }
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        };
+
+        window.handleGoogleAuth = async () => {
+            try {
+                await signInWithPopup(auth, googleProvider);
+                showToast("Authenticated via Google");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        };
+
+        window.logout = () => {
+            const user = auth.currentUser;
+            if (user) {
+                update(ref(db, `users/${user.uid}`), {
+                    connectionStatus: "offline",
+                    online: false,
+                    currentActivity: "Disconnected from framework workspace layout parameters"
+                }).then(() => {
+                    signOut(auth).then(() => window.location.reload());
+                });
+            } else {
+                signOut(auth).then(() => window.location.reload());
+            }
+        };
+
+        // Initialization Logic for Localized Preference Recovery (Dark/White Mode & AI helper checks)
+        function applyPersistentUserLocalStorageConfigurationPreferences() {
+            const themePref = localStorage.getItem('fluxionary_theme_pref');
+            if (themePref === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('settings-darkmode-toggle').checked = true;
+            } else {
+                document.body.classList.remove('dark-theme');
+                document.getElementById('settings-darkmode-toggle').checked = false;
+            }
+
+            const aiPref = localStorage.getItem('fluxionary_ai_helper_pref');
+            const aiBtn = document.getElementById('sidebar-ai-helper-btn');
+            if (aiPref === 'disabled') {
+                aiBtn.classList.add('hidden');
+                document.getElementById('settings-aihelper-toggle').checked = false;
+            } else {
+                aiBtn.classList.remove('hidden');
+                document.getElementById('settings-aihelper-toggle').checked = true;
+            }
+        }
+
+        // Trigger Configuration Bindings Immediately upon parsing compilation lifecycle
+        applyPersistentUserLocalStorageConfigurationPreferences();
+
+        // Track and Synchronize User Session State
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('auth-section').classList.add('hidden');
+                
+                // Realtime Connection Registry Hook tracking configuration parameters layout mapping states
+                const presenceRef = ref(db, `users/${user.uid}/connectionStatus`);
+                const onlineRef = ref(db, `users/${user.uid}/online`);
+                const activityRef = ref(db, `users/${user.uid}/currentActivity`);
+                
+                set(presenceRef, "online");
+                set(onlineRef, true);
+                set(activityRef, "Idling on main dashboard process thread");
+
+                // Gracefully clear presence flags automatically if user suddenly disconnects or loses connection down pipeline
+                onDisconnect(presenceRef).set("offline");
+                onDisconnect(onlineRef).set(false);
+                onDisconnect(activityRef).set("Offline Disconnected");
+
+                // Attach Live Alert / Custom Pop-up Notification Engine Channel Surveillance
+                bindRealtimeNotificationSurveillance(user.uid);
+
+                // Query profile metadata synchronization state from RTDB
+                onValue(ref(db, `users/${user.uid}`), (snapshot) => {
+                    const profile = snapshot.val();
+                    currentUserProfile = profile;
+                    
+                    // Admin Action Core Surveillance Check: Intercept Ban Status Restrictions instantly in real-time
+                    if (profile && profile.banStatus && profile.banStatus.banned === true) {
+                        let triggerScreenHoldVisibility = false;
+                        const epochNow = Date.now();
+
+                        if (profile.banStatus.expiryEpoch === "indefinite") {
+                            triggerScreenHoldVisibility = true;
+                            document.getElementById('ban-explanation-paragraph').innerText = "This account hash index parameter has been indefinitely restricted due to systematic profanity violations context rules criteria matched matches.";
+                        } else {
+                            const timeDeltaRemaining = profile.banStatus.expiryEpoch - epochNow;
+                            if (timeDeltaRemaining > 0) {
+                                triggerScreenHoldVisibility = true;
+                                const formattedMinRemaining = Math.ceil(timeDeltaRemaining / 60000);
+                                document.getElementById('ban-explanation-paragraph').innerText = `Your platform access status constraints are temporarily locked by an administrator. Security hold expires in: ${formattedMinRemaining} minute(s).`;
+                            }
+                        }
+
+                        if (triggerScreenHoldVisibility) {
+                            document.getElementById('ban-restriction-screen').classList.remove('hidden');
+                            document.getElementById('mandatory-profile-drawer').classList.remove('active');
+                            document.getElementById('profile-settings-sidebar').classList.remove('active');
+                            document.getElementById('app-ai-helper-drawer').classList.remove('active');
+                            document.getElementById('app-global-settings-drawer').classList.remove('active');
+                            document.getElementById('drawer-overlay').classList.remove('active');
+                            document.getElementById('user-dashboard').classList.add('hidden');
+                            document.getElementById('nav-user').classList.add('hidden');
+                            return;
+                        }
+                    }
+
+                    // Fallback to local demerit threshold filter limits for structural backward compatibility legacy loops
+                    if (profile && profile.demeritPoints >= 1000) {
+                        document.getElementById('ban-restriction-screen').classList.remove('hidden');
+                        document.getElementById('mandatory-profile-drawer').classList.remove('active');
+                        document.getElementById('profile-settings-sidebar').classList.remove('active');
+                        document.getElementById('app-ai-helper-drawer').classList.remove('active');
+                        document.getElementById('app-global-settings-drawer').classList.remove('active');
+                        document.getElementById('drawer-overlay').classList.remove('active');
+                        document.getElementById('user-dashboard').classList.add('hidden');
+                        document.getElementById('nav-user').classList.add('hidden');
+                        return;
+                    }
+
+                    document.getElementById('ban-restriction-screen').classList.add('hidden');
+
+                    if (profile && profile.birthYear) {
+                        const currentYear = new Date().getFullYear();
+                        const parsedYear = parseInt(profile.birthYear, 10);
+                        const calculatedAge = currentYear - parsedYear;
+                        if (!isNaN(calculatedAge) && calculatedAge < 7) {
+                            document.getElementById('kids-restriction-screen').classList.remove('hidden');
+                            document.getElementById('mandatory-profile-drawer').classList.remove('active');
+                            document.getElementById('profile-settings-sidebar').classList.remove('active');
+                            document.getElementById('app-ai-helper-drawer').classList.remove('active');
+                            document.getElementById('app-global-settings-drawer').classList.remove('active');
+                            document.getElementById('drawer-overlay').classList.remove('active');
+                            document.getElementById('user-dashboard').classList.add('hidden');
+                            document.getElementById('nav-user').classList.add('hidden');
+                            return;
+                        }
+                    }
+
+                    if (!profile || !profile.profileCompleted) {
+                        // Activate mandatory completion step layout overlay parameters
+                        document.getElementById('mandatory-profile-drawer').classList.add('active');
+                        document.getElementById('drawer-overlay').classList.add('active');
+                        document.getElementById('user-dashboard').classList.add('hidden');
+                        document.getElementById('nav-user').classList.add('hidden');
+                        document.getElementById('kids-restriction-screen').classList.add('hidden');
+                    } else {
+                        document.getElementById('mandatory-profile-drawer').classList.remove('active');
+                        
+                        // Clear the caching parameters validation states once matched accurately with database sync runs
+                        sidebarDraftMemoryCache = { displayName: null, description: null, birthYear: null, cachedTimestampString: null };
+
+                        // Populate and configure operational interface elements
+                        document.getElementById('nav-user').classList.remove('hidden');
+                        document.getElementById('top-user-name').innerText = profile.displayName || user.email;
+                        document.getElementById('user-dashboard').classList.remove('hidden');
+                        loadUserComplaints(user.uid);
+                    }
+                });
+            } else {
+                document.getElementById('auth-section').classList.remove('hidden');
+                document.getElementById('user-dashboard').classList.add('hidden');
+                document.getElementById('nav-user').classList.add('hidden');
+                document.getElementById('kids-restriction-screen').classList.add('hidden');
+                document.getElementById('ban-restriction-screen').classList.add('hidden');
+                closeAllDrawers();
+            }
+        });
+
+        // Mutate dynamic schema records inside Realtime Database
+        window.saveProfileData = async (isFromSettingsSidebar = false) => {
+            const user = auth.currentUser;
+            if(!user) return;
+
+            let dName, desc, bYear, picUrl;
+
+            if (isFromSettingsSidebar) {
+                dName = document.getElementById('settings-display-name').value;
+                desc = document.getElementById('settings-description').value;
+                bYear = document.getElementById('settings-birth-year').value;
+                picUrl = settingsUploadedPfpUrl || "https://www.w3schools.com/howto/img_avatar.png";
+            } else {
+                dName = document.getElementById('mandatory-display-name').value;
+                desc = document.getElementById('mandatory-description').value;
+                bYear = document.getElementById('mandatory-birth-year').value;
+                picUrl = mandatoryUploadedPfpUrl;
+            }
+
+            if(!dName || !desc || !bYear) {
+                showToast("All fields are mandatory to complete initialization", "error");
+                return;
+            }
+
+            // CRITICAL INPUT CONSTRAINT ENFORCEMENT: Enforce exactly 3 to 10 character boundaries for display names
+            if (dName.length < 3 || dName.length > 10) {
+                showToast("Display name parameter constraints must strictly contain between 3 and 10 characters.", "error");
+                return;
+            }
+
+            const currentYear = new Date().getFullYear();
+            const parsedBirthYear = parseInt(bYear, 10);
+
+            if (isNaN(parsedBirthYear) || parsedBirthYear <= 0 || bYear.length > 4) {
+                showToast("Please enter a valid date", "error");
+                return;
+            }
+
+            const computedAge = currentYear - parsedBirthYear;
+
+            if (computedAge > 110) {
+                showToast("Only real birth years are allowed", "error");
+                return;
+            }
+
+            if (parsedBirthYear > currentYear) {
+                showToast("Please enter a valid date", "error");
+                return;
+            }
+
+            // Capture pre-existing points baseline structural configurations fields values
+            const preExistingPoints = (currentUserProfile && currentUserProfile.demeritPoints) ? currentUserProfile.demeritPoints : 0;
+
+            if (computedAge < 7) {
+                await update(ref(db, `users/${user.uid}`), {
+                    displayName: dName,
+                    description: desc,
+                    birthYear: bYear,
+                    profilePic: picUrl,
+                    profileCompleted: true,
+                    demeritPoints: preExistingPoints
+                });
+                // Bypass onboarding guard restriction explicitly since age boundary structural failure terminates profile lifecycle 
+                document.getElementById('mandatory-profile-drawer').classList.remove('active');
+                document.getElementById('kids-restriction-screen').classList.remove('hidden');
+                document.getElementById('user-dashboard').classList.add('hidden');
+                document.getElementById('nav-user').classList.add('hidden');
+                return;
+            }
+
+            await update(ref(db, `users/${user.uid}`), {
+                displayName: dName,
+                description: desc,
+                birthYear: bYear,
+                profilePic: picUrl,
+                profileCompleted: true,
+                demeritPoints: preExistingPoints
+            });
+
+            // Wipe cache memory out cleanly on commit
+            sidebarDraftMemoryCache = { displayName: null, description: null, birthYear: null, cachedTimestampString: null };
+            document.getElementById('sidebar-draft-banner-target').className = "hidden";
+
+            showToast("Profile identity metadata synced successfully");
+            
+            // FIXED SIDEBAR CLOSURE BARRIER: Ensure drawers are correctly cleared post synchronization run
+            document.getElementById('profile-settings-sidebar').classList.remove('active');
+            document.getElementById('mandatory-profile-drawer').classList.remove('active');
+            document.getElementById('drawer-overlay').classList.remove('active');
+            updateRealtimeTelemetryActivity();
+        };
+
+        window.toggleComplaintForm = () => {
+            document.getElementById('complaint-form').classList.toggle('hidden');
+            // Reset fields if form is closing/cancelled
+            if(document.getElementById('complaint-form').classList.contains('hidden')) {
+                document.getElementById('form-action-title').innerText = "Submit Support Request";
+                document.getElementById('edit-ticket-id').value = "";
+                document.getElementById('comp-topic').value = "";
+                document.getElementById('comp-message').value = "";
+                document.getElementById('comp-media').value = "";
+                document.getElementById('evidence-input-wrapper').classList.remove('hidden');
+                document.getElementById('ticket-submit-btn').innerText = "Send Ticket";
+            }
+            updateRealtimeTelemetryActivity();
+        };
+
+        // Ticket Generation Logic Engine Flow Control (Includes dynamic inline Edit and Profanity Hooks)
+        window.submitComplaint = async () => {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            // Enforce Hidden Dynamic Penalty System Restriction Intercept Boundaries
+            if (currentUserProfile) {
+                const points = currentUserProfile.demeritPoints || 0;
+                const lastPenTimeStr = currentUserProfile.lastPenaltyTimestamp;
+                
+                if (currentUserProfile.banStatus && currentUserProfile.banStatus.banned === true) {
+                    alert("This account hash index parameter has been indefinitely restricted due to systematic profanity violations context rules criteria matched matches.");
+                    return;
+                }
+
+                if (points >= 1000) {
+                    alert("This account hash index parameter has been indefinitely restricted due to systematic profanity violations context rules criteria matched matches.");
+                    return;
+                }
+                
+                if (lastPenTimeStr) {
+                    const elapsedMs = new Date() - new Date(lastPenTimeStr);
+                    if (points >= 200 && elapsedMs < (1 * 24 * 60 * 60 * 1000)) {
+                        alert("Account authentication operations are temporarily frozen for 1 day due to point demerit bounds.");
+                        return;
+                    }
+                    if (points >= 100 && elapsedMs < (2 * 24 * 60 * 60 * 1000)) {
+                        alert("Ticket transmission mechanisms are blocked for 2 days due to demerit validation rules.");
+                        return;
+                    }
+                }
+            }
+
+            const targetTicketId = document.getElementById('edit-ticket-id').value;
+            const platform = document.getElementById('comp-platform').value;
+            const priority = document.getElementById('comp-priority').value;
+            const topic = document.getElementById('comp-topic').value;
+            let message = document.getElementById('comp-message').value;
+            const mediaFile = document.getElementById('comp-media').files[0];
+
+            if(!topic || !message) {
+                showToast("Topic and bug description text parameters are required", "error");
+                return;
+            }
+
+            // Implement runtime scan evaluation against profanity indices
+            const topicCheck = parseAndFilterProfanity(topic);
+            const messageCheck = parseAndFilterProfanity(message);
+            let profanityTriggered = false;
+            let pointsAccruedThisTurn = topicCheck.weightPoints + messageCheck.weightPoints;
+
+            if (topicCheck.found || messageCheck.found) {
+                profanityTriggered = true;
+                message = messageCheck.filteredText;
+                showToast("Please note that no profanities to be used towards Fluxionary staffs", "error");
+
+                // Background point serialization updating operations logic loop
+                let internalCurrentPoints = (currentUserProfile && currentUserProfile.demeritPoints) ? currentUserProfile.demeritPoints : 0;
+                let finalCalculatedPoints = internalCurrentPoints + pointsAccruedThisTurn;
+
+                let updatesMapObj = { demeritPoints: finalCalculatedPoints };
+                if (finalCalculatedPoints >= 100 || finalCalculatedPoints >= 200) {
+                    updatesMapObj.lastPenaltyTimestamp = new Date().toLocaleString();
+                }
+
+                await update(ref(db, `users/${user.uid}`), updatesMapObj);
+
+                // Check and fire dynamic pop-up warning thresholds synchronously
+                if (finalCalculatedPoints >= 25 && finalCalculatedPoints < 100 && internalCurrentPoints < 25) {
+                    alert("Warning: Profanity threshold reached 25 points. Stop this behavior to protect account access parameters stability.");
+                } else if (finalCalculatedPoints >= 100 && finalCalculatedPoints < 200 && internalCurrentPoints < 100) {
+                    alert("Demerit limit exceeded 100 points! You are barred from transferring complaint request documents for a sequence of 2 days.");
+                } else if (finalCalculatedPoints >= 200 && finalCalculatedPoints < 1000 && internalCurrentPoints < 200) {
+                    alert("Demerit limit exceeded 200 points! Account suspension sequence triggered for 1 standard operational day.");
+                } else if (finalCalculatedPoints >= 1000) {
+                    alert("Critical demerit bounds breached. Profile account parameter locked permanently.");
+                    window.location.reload();
+                    return;
+                }
+            }
+
+            let fileUrl = "";
+            // Skip asset upload if modifying text parameters exclusively on old documents
+            if(mediaFile && !targetTicketId) {
+                if(mediaFile.size > 70 * 1024 * 1024) {
+                    showToast("Evidence multimedia artifact exceeds 70MB validation target cutoff threshold", "error");
+                    return;
+                }
+                document.getElementById('upload-progress-label').classList.remove('hidden');
+                document.getElementById('ticket-submit-btn').disabled = true;
+                
+                fileUrl = await uploadToCloudinary(mediaFile);
+                
+                document.getElementById('upload-progress-label').classList.add('hidden');
+                document.getElementById('ticket-submit-btn').disabled = false;
+                
+                if(!fileUrl) return; 
+            }
+
+            if (targetTicketId) {
+                // Update implementation path
+                await update(ref(db, `complaints/${targetTicketId}`), {
+                    platform: platform,
+                    priority: priority,
+                    topic: topicCheck.filteredText,
+                    message: message
+                });
+                showToast("Complaint ticket updated effectively");
+            } else {
+                // Creation path sequence
+                const ticketRef = push(ref(db, 'complaints'));
+                const newId = ticketRef.key;
+                
+                await set(ticketRef, {
+                    uid: user.uid,
+                    email: user.email,
+                    platform: platform,
+                    priority: priority,
+                    topic: topicCheck.filteredText,
+                    message: message,
+                    evidence: fileUrl,
+                    status: 'Unseen', // Default initialization parameter state value string
+                    timestamp: new Date().toLocaleString()
+                });
+
+                showToast("Complaint ticket transmitted to support staff queue");
+
+                // Execute asynchronous 5-second automatic profanity handler routine if flag was raised
+                if (profanityTriggered) {
+                    setTimeout(async () => {
+                        const randomProfanityReply = profanityResponses[Math.floor(Math.random() * profanityResponses.length)];
+                        
+                        // Guard programmatic automated outputs against internal abusive staff arrays match checks
+                        if (verifyStaffReplyContentSafety(randomProfanityReply)) {
+                            alert("Abusive message not sent");
+                            return;
+                        }
+
+                        await update(ref(db, `complaints/${newId}`), {
+                            staffReply: randomProfanityReply,
+                            replyTimestamp: new Date().toLocaleString(),
+                            status: 'Seen',
+                            isAutomated: true
+                        });
+                    }, 5000);
+                }
+            }
+            
+            // Clean interface properties
+            document.getElementById('comp-topic').value = "";
+            document.getElementById('comp-message').value = "";
+            document.getElementById('comp-media').value = "";
+            document.getElementById('edit-ticket-id').value = "";
+            toggleComplaintForm();
+        };
+
+        // Edit Trigger operational handler mapping
+        window.initializeEditTicketFlow = (id, currentPlatform, currentPriority, currentTopic, currentMessage) => {
+            document.getElementById('complaint-form').classList.remove('hidden');
+            document.getElementById('form-action-title').innerText = "Edit Support Request";
+            document.getElementById('edit-ticket-id').value = id;
+            document.getElementById('comp-platform').value = currentPlatform;
+            document.getElementById('comp-priority').value = currentPriority;
+            document.getElementById('comp-topic').value = currentTopic;
+            document.getElementById('comp-message').value = currentMessage;
+            
+            // Hide media upload during edits to isolate structural description transformations
+            document.getElementById('evidence-input-wrapper').classList.add('hidden');
+            document.getElementById('ticket-submit-btn').innerText = "Save Changes";
+            window.scrollTo({ top: document.getElementById('complaint-form').offsetTop - 20, behavior: 'smooth' });
+            updateRealtimeTelemetryActivity();
+        };
+
+        // Delete Trigger reference execution hook
+        window.executeDeleteTicketFlow = async (id) => {
+            if (confirm("Are you absolutely sure you want to discard this complaint record summary permanently?")) {
+                await remove(ref(db, `complaints/${id}`));
+                showToast("Complaint record destroyed successfully");
+            }
+        };
+
+        // Realtime sync data population listener loop interface components map
+        function loadUserComplaints(uid) {
+            onValue(ref(db, 'complaints'), (snapshot) => {
+                const container = document.getElementById('complaints-list');
+                container.innerHTML = "";
+                let count = 0;
+
+                snapshot.forEach((child) => {
+                    const id = child.key;
+                    const data = child.val();
+                    
+                    // Periodic processing evaluating ticket layout temporal parameters
+                    evaluateTicketLagUpdates(id, data);
+
+                    if(data.uid === uid) {
+                        count++;
+                        const card = document.createElement('div');
+                        card.className = "complaint-card fade-in";
+                        
+                        const badgeStyle = data.status === 'Unseen' ? 'status-pending' : 'status-seen';
+                        const displayStatus = data.status === 'Unseen' ? 'Not Seen' : data.status;
+                        
+                        // Escape character tokens cleanly to bypass programmatic inner HTML parsing crashes
+                        const escapedTopic = (data.topic || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        const escapedMessage = (data.message || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                        // Admin Action Resolution/Evidence Attachments (Voice, Image, Video) Display Component Generation Layer
+                        let adminMediaPayloadWorkspaceDOMString = "";
+                        if (data.replyVoiceUrl || data.replyImageUrl || data.replyVideoUrl) {
+                            adminMediaPayloadWorkspaceDOMString = `
+                                <div class="admin-evidence-container">
+                                    <strong style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">
+                                        <i class="fas fa-paperclip"></i> Resolution Media Attachments Appendix:
+                                    </strong>
+                                    ${data.replyVoiceUrl ? `<audio controls style="width:100%; margin-top:5px;"><source src="${data.replyVoiceUrl}" type="audio/webm"></audio>` : ''}
+                                    ${data.replyImageUrl ? `<a href="${data.replyImageUrl}" target="_blank"><img class="admin-media-asset" src="${data.replyImageUrl}" alt="Resolution Attachment Image"></a>` : ''}
+                                    ${data.replyVideoUrl ? `<video controls class="admin-media-asset"><source src="${data.replyVideoUrl}" type="video/mp4"></video>` : ''}
+                                </div>
+                            `;
+                        }
+
+                        card.innerHTML = `
+                            <span class="ticket-timestamp">${data.timestamp}</span>
+                            <div class="ticket-meta">
+                                <div>
+                                    <strong>Platform:</strong> ${data.platform}
+                                    <span class="priority-badge p-${data.priority}">${data.priority.toUpperCase()}</span>
+                                </div>
+                                <span class="status-badge ${badgeStyle}">${displayStatus}</span>
+                            </div>
+                            <h3 style="margin: 10px 0; font-size:1.1rem; color: var(--primary);">${data.topic}</h3>
+                            <p style="font-size:0.95rem; margin-bottom:12px; white-space: pre-wrap;">${data.message}</p>
+                            ${data.evidence ? `<a href="${data.evidence}" target="_blank" style="font-size:0.8rem; color:var(--primary); text-decoration:none; display:inline-flex; align-items:center; gap:5px;"><i class="fas fa-paperclip"></i> View Captured Evidence Material</a>` : ''}
+                            
+                            ${data.staffReply ? `
+                                <div class="staff-reply">
+                                    <span class="ticket-timestamp">${data.replyTimestamp || ''}</span>
+                                    <strong style="color:var(--success); font-size:0.85rem;">
+                                        <i class="fas fa-reply"></i> Staff Reply:
+                                        ${data.isAutomated ? `<span class="automated-badge">Automated Response</span>` : ''}
+                                    </strong>
+                                    <p style="margin-top:5px; font-size:0.9rem;">${data.staffReply}</p>
+                                    ${adminMediaPayloadWorkspaceDOMString}
+                                </div>
+                            ` : ''}
+
+                            <div class="ticket-actions">
+                                <button class="btn-action" onclick="initializeEditTicketFlow('${id}', '${data.platform}', '${data.priority}', '${escapedTopic}', '${escapedMessage}')">
+                                    <i class="fas fa-edit"></i> Edit Request
+                                </button>
+                                <button class="btn-action btn-action-delete" onclick="executeDeleteTicketFlow('${id}')">
+                                    <i class="fas fa-trash-alt"></i> Delete Log
+                                </button>
+                            </div>
+                        `;
+                        container.prepend(card);
+                    }
+                });
+
+                if(count === 0) {
+                    container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:40px 0;">No logs matched user identifier profile tickets history context parameters.</p>`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
